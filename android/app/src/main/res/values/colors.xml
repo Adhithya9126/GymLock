@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ── Brand Palette ──────────────────────────────────────────────────── -->
+    <!-- Background: deep obsidian blacks -->
+    <color name="obsidian">#0A0A0C</color>
+    <color name="obsidian_surface">#111114</color>
+    <color name="obsidian_elevated">#1A1A1F</color>
+
+    <!-- Matte grays -->
+    <color name="gray_dim">#2A2A2F</color>
+    <color name="gray_mid">#4A4A52</color>
+    <color name="gray_light">#8A8A96</color>
+    <color name="gray_text">#C4C4CC</color>
+
+    <!-- Intense red — failure / lockdown states -->
+    <color name="red_alert">#FF1744</color>
+    <color name="red_alert_dim">#4DFF1744</color>
+    <color name="red_glow">#80FF1744</color>
+
+    <!-- Accent: electric cyan for geofence circle / active state -->
+    <color name="cyan_accent">#00E5FF</color>
+    <color name="cyan_accent_dim">#3300E5FF</color>
+    <color name="cyan_glow">#6600E5FF</color>
+
+    <!-- Success: neon green for check-in confirmed state -->
+    <color name="green_success">#00E676</color>
+
+    <!-- White variants -->
+    <color name="white">#FFFFFF</color>
+    <color name="white_80">#CCFFFFFF</color>
+    <color name="white_40">#66FFFFFF</color>
+
+    <!-- Razorpay / Wallet blue -->
+    <color name="wallet_blue">#528FF0</color>
+
+    <!-- Transparent -->
+    <color name="transparent">#00000000</color>
+</resources>

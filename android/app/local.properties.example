@@ -1,0 +1,4 @@
+## Copy to android/app/local.properties (or android/local.properties)
+sdk.dir=C:\\Users\\YOUR_USER\\AppData\\Local\\Android\\Sdk
+MAPS_API_KEY=your_google_maps_api_key
+API_BASE_URL=http://10.0.2.2:5000/api/

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Base application theme: dark, no action bar -->
+    <style name="Theme.GymLock" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/cyan_accent</item>
+        <item name="colorPrimaryVariant">@color/obsidian_elevated</item>
+        <item name="colorOnPrimary">@color/obsidian</item>
+        <item name="colorSecondary">@color/red_alert</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="android:windowBackground">@color/obsidian</item>
+        <item name="android:statusBarColor">@color/obsidian</item>
+        <item name="android:navigationBarColor">@color/obsidian</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:textColorPrimary">@color/white</item>
+        <item name="android:textColorSecondary">@color/gray_text</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+
+    <!-- Lock overlay: fullscreen, no status bar flicker, red tint -->
+    <style name="Theme.GymLock.Lock" parent="Theme.GymLock">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowBackground">@color/obsidian</item>
+        <item name="android:statusBarColor">@color/red_alert</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+
+    <!-- Onboarding: full-immersive -->
+    <style name="Theme.GymLock.Onboarding" parent="Theme.GymLock">
+        <item name="android:windowFullscreen">false</item>
+    </style>
+</resources>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GymLock</string>
+    <string name="app_tagline">No excuses. No cheat codes.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_usage_title">Usage Access</string>
+    <string name="onboarding_usage_desc">GymLock needs to detect which app is on screen to enforce the block. Find GymLock in the list and toggle it on.</string>
+    <string name="onboarding_overlay_title">Draw Over Apps</string>
+    <string name="onboarding_overlay_desc">The lock screen draws over blocked apps. Find GymLock in Settings and enable this permission.</string>
+    <string name="onboarding_battery_title">Battery Optimization</string>
+    <string name="onboarding_battery_desc">OEM battery managers can silently kill GymLock. Whitelist us to guarantee the block never stops unexpectedly.</string>
+    <string name="onboarding_location_title">Location Access</string>
+    <string name="onboarding_location_desc">GPS is used to verify you\'re physically at your gym. Background access is required for the workout window.</string>
+    <string name="onboarding_notif_title">Notifications</string>
+    <string name="onboarding_notif_desc">Receive penalty and lockdown alerts when the app is in the background.</string>
+
+    <!-- Map -->
+    <string name="gym_pin_label">Your Gym</string>
+    <string name="confirm_gym_location">Confirm Gym Location</string>
+    <string name="hint_long_press_map">Long-press on the map to set your gym</string>
+
+    <!-- Schedule -->
+    <string name="lockdown_time_label">Lockdown Time</string>
+    <string name="deadline_time_label">Deadline Time</string>
+    <string name="schedule_lock_warning">Schedule cannot be changed within 12 hours of your next lockdown.</string>
+
+    <!-- Lock overlay -->
+    <string name="hold_to_unlock">Hold for 60 seconds to unlock</string>
+    <string name="lock_overlay_subtitle">GET TO YOUR GYM TO UNLOCK</string>
+
+    <!-- Wallet -->
+    <string name="wallet_balance_label">Wallet Balance</string>
+    <string name="add_funds">Add Funds</string>
+    <string name="stakes_mode_label">Stakes Mode</string>
+    <string name="stakes_mode_desc">Opt in to have real money on the line. Your penalty is deducted automatically for each missed workout.</string>
+</resources>

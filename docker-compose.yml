@@ -1,0 +1,59 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: gymlock_user
+      POSTGRES_PASSWORD: gymlock_password
+      POSTGRES_DB: gymlock_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  api:
+    build: ./backend
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: postgresql://gymlock_user:gymlock_password@postgres:5432/gymlock_db
+      REDIS_URL: redis://redis:6379/0
+      FLASK_ENV: production
+    ports:
+      - "5000:5000"
+    depends_on:
+      - postgres
+      - redis
+
+  worker:
+    build: ./backend
+    command: celery -A celery_worker.celery worker --loglevel=info
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: postgresql://gymlock_user:gymlock_password@postgres:5432/gymlock_db
+      REDIS_URL: redis://redis:6379/0
+      FLASK_ENV: production
+    depends_on:
+      - postgres
+      - redis
+
+  beat:
+    build: ./backend
+    command: celery -A celery_worker.celery beat --loglevel=info
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: postgresql://gymlock_user:gymlock_password@postgres:5432/gymlock_db
+      REDIS_URL: redis://redis:6379/0
+      FLASK_ENV: production
+    depends_on:
+      - postgres
+      - redis
+
+volumes:
+  postgres_data:

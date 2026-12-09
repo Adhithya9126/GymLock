@@ -99,7 +99,7 @@ class TrackingWalletJudgmentTestCase(unittest.TestCase):
             hashlib.sha256,
         ).hexdigest()
 
-        with patch("routes.wallet.fetch_order", return_value={"id": order_id, "amount": 50000}):
+        with patch("routes.wallet.fetch_order", return_value={"id": order_id, "amount": 50000, "receipt": f"wallet_{self.user_id}"}):
             ok = self.client.post(
                 "/api/wallet/verify_payment",
                 headers=self.headers,
@@ -123,6 +123,22 @@ class TrackingWalletJudgmentTestCase(unittest.TestCase):
                 },
             )
             self.assertEqual(replay.status_code, 409)
+
+        with patch("routes.wallet.fetch_order", return_value={"id": order_id, "amount": 50000, "receipt": "wallet_9999"}):
+            hijacked = self.client.post(
+                "/api/wallet/verify_payment",
+                headers=self.headers,
+                json={
+                    "razorpay_order_id": order_id,
+                    "razorpay_payment_id": "pay_other_user",
+                    "razorpay_signature": hmac.new(
+                        TestingConfig.RAZORPAY_KEY_SECRET.encode("utf-8"),
+                        f"{order_id}|pay_other_user".encode("utf-8"),
+                        hashlib.sha256,
+                    ).hexdigest(),
+                },
+            )
+            self.assertEqual(hijacked.status_code, 403)
 
         bad_sig = self.client.post(
             "/api/wallet/verify_payment",

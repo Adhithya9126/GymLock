@@ -114,6 +114,9 @@ def verify_wallet_payment():
 
     try:
         order = fetch_order(razorpay_order_id)
+        receipt = order.get("receipt")
+        if receipt and receipt != f"wallet_{user_id}":
+            return jsonify({"error": "order does not belong to current user"}), 403
         amount_dec = (Decimal(str(order.get("amount", 0))) / Decimal("100")).quantize(
             Decimal("0.01"), rounding=ROUND_HALF_UP
         )

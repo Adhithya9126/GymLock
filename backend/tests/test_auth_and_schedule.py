@@ -175,6 +175,47 @@ class AuthAndScheduleTestCase(unittest.TestCase):
         )
         self.assertEqual(bad_bl.status_code, 400)
 
+    def test_health_and_validation_edge_cases(self):
+        health = self.client.get("/health")
+        self.assertEqual(health.status_code, 200)
+        self.assertEqual(health.get_json()["status"], "ok")
+
+        root = self.client.get("/")
+        self.assertEqual(root.status_code, 200)
+        self.assertEqual(root.get_json()["app"], "GymLock API")
+
+        headers = self._register_and_headers("edge@example.com")
+        bad_coords = self.client.post(
+            "/api/schedules",
+            headers=headers,
+            json={
+                "gym_lat": 95.0,
+                "gym_lng": 77.0,
+                "active_days": [0],
+                "lockdown_time": "05:45",
+                "deadline_time": "06:00",
+            },
+        )
+        self.assertEqual(bad_coords.status_code, 400)
+
+        bad_penalty = self.client.post(
+            "/api/schedules",
+            headers=headers,
+            json={
+                "gym_lat": 12.9,
+                "gym_lng": 77.5,
+                "active_days": [0],
+                "lockdown_time": "05:45",
+                "deadline_time": "06:00",
+                "penalty_amount": -50,
+            },
+        )
+        self.assertEqual(bad_penalty.status_code, 400)
+
+        missing = self.client.delete("/api/schedules/99999", headers=headers)
+        self.assertEqual(missing.status_code, 404)
+        self.assertIn("error", missing.get_json())
+
 
 if __name__ == "__main__":
     unittest.main()

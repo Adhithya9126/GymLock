@@ -245,6 +245,47 @@ class TrackingWalletJudgmentTestCase(unittest.TestCase):
         self.assertIsNotNone(ledger)
         self.assertEqual(ledger.reason, "mock_gps")
 
+    def test_free_mode_missed_resets_streak_without_deduction(self):
+        tz = zoneinfo.ZoneInfo("Asia/Kolkata")
+        after_deadline = datetime(2026, 7, 13, 6, 5, tzinfo=tz)
+
+        user = db.session.get(User, self.user_id)
+        user.tier = "free"
+        user.wallet_balance = Decimal("200.00")
+        user.streak = 4
+        db.session.commit()
+
+        with patch("tasks.judgment_engine.datetime") as mock_dt:
+            mock_dt.now.return_value = after_deadline
+            mock_dt.combine = datetime.combine
+            run_judgment()
+
+        db.session.refresh(user)
+        self.assertEqual(user.streak, 0)
+        self.assertEqual(user.wallet_balance, Decimal("200.00"))
+        self.assertEqual(PenaltyLedger.query.filter_by(user_id=self.user_id).count(), 0)
+
+    def test_create_order_validation_and_success(self):
+        too_small = self.client.post(
+            "/api/wallet/create_order",
+            headers=self.headers,
+            json={"amount": 0.5},
+        )
+        self.assertEqual(too_small.status_code, 400)
+
+        with patch(
+            "routes.wallet.create_order",
+            return_value={"id": "order_abc", "amount": 1999, "currency": "INR"},
+        ) as mock_create:
+            ok = self.client.post(
+                "/api/wallet/create_order",
+                headers=self.headers,
+                json={"amount": 19.99},
+            )
+            self.assertEqual(ok.status_code, 200)
+            self.assertEqual(ok.get_json()["order_id"], "order_abc")
+            mock_create.assert_called_once_with(1999, receipt=f"wallet_{self.user_id}")
+
 
 if __name__ == "__main__":
     unittest.main()

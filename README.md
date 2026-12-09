@@ -168,7 +168,10 @@ pytest backend/tests -v
 | `POST` | `/api/schedules/:id/blacklist` | JWT | Replace blacklisted apps |
 | `POST` | `/api/checkin` | JWT | Submit GPS check-in or mock GPS flag |
 | `POST` | `/api/bypass_used` | JWT | Log completion of 60-second hold unlock |
+| `GET` | `/api/checkins` | JWT | List recent check-ins for the user |
+| `GET` | `/api/bypasses` | JWT | List recent emergency bypass events |
 | `GET` | `/api/wallet/balance` | JWT | Get wallet balance and recent transactions |
+| `GET` | `/api/wallet/penalties` | JWT | Get recent penalty ledger deductions |
 | `POST` | `/api/wallet/create_order` | JWT | Create Razorpay top-up order |
 | `POST` | `/api/wallet/verify_payment` | JWT | Verify Razorpay signature and credit wallet |
 

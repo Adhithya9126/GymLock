@@ -88,6 +88,18 @@ class LockOverlayActivity : AppCompatActivity(), OnMapReadyCallback {
         const val EXTRA_GYM_LAT = "gym_lat"
         const val EXTRA_GYM_LNG = "gym_lng"
         const val EXTRA_DEADLINE = "deadline"
+
+        fun formatRemainingTime(millisUntilFinished: Long): String {
+            val safeMillis = millisUntilFinished.coerceAtLeast(0L)
+            val totalHours = TimeUnit.MILLISECONDS.toHours(safeMillis)
+            val mins = TimeUnit.MILLISECONDS.toMinutes(safeMillis) % 60
+            val secs = TimeUnit.MILLISECONDS.toSeconds(safeMillis) % 60
+            return if (totalHours > 0) {
+                "%02d:%02d:%02d".format(Locale.US, totalHours, mins, secs)
+            } else {
+                "%02d:%02d".format(Locale.US, mins, secs)
+            }
+        }
     }
 
     // ── Location broadcast receiver ───────────────────────────────────────────
@@ -255,14 +267,7 @@ class LockOverlayActivity : AppCompatActivity(), OnMapReadyCallback {
 
         deadlineCountDown = object : CountDownTimer(remainingMs, 1000L) {
             override fun onTick(millisUntilFinished: Long) {
-                val totalHours = TimeUnit.MILLISECONDS.toHours(millisUntilFinished)
-                val mins = TimeUnit.MILLISECONDS.toMinutes(millisUntilFinished) % 60
-                val secs = TimeUnit.MILLISECONDS.toSeconds(millisUntilFinished) % 60
-                tvCountdown.text = if (totalHours > 0) {
-                    "%02d:%02d:%02d".format(totalHours, mins, secs)
-                } else {
-                    "%02d:%02d".format(mins, secs)
-                }
+                tvCountdown.text = formatRemainingTime(millisUntilFinished)
             }
 
             override fun onFinish() {

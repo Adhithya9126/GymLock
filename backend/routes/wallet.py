@@ -5,10 +5,31 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from flask import Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
-from models import db, User, WalletTransaction
+from models import db, User, WalletTransaction, PenaltyLedger
 from services.razorpay_service import create_order, fetch_order, verify_signature
 
 wallet_bp = Blueprint("wallet", __name__)
+
+
+@wallet_bp.get("/penalties")
+@jwt_required()
+def get_penalties():
+    """Return recent penalty ledger deductions for the authenticated user."""
+    user_id = int(get_jwt_identity())
+    user = db.session.get(User, user_id)
+    if not user:
+        return jsonify({"error": "user not found"}), 404
+
+    penalties = (
+        PenaltyLedger.query
+        .filter_by(user_id=user_id)
+        .order_by(PenaltyLedger.created_at.desc())
+        .limit(50)
+        .all()
+    )
+    return jsonify({
+        "penalties": [p.to_dict() for p in penalties],
+    }), 200
 
 
 @wallet_bp.get("/balance")

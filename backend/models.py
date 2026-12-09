@@ -175,6 +175,14 @@ class BypassEvent(db.Model):
     user = relationship("User", back_populates="bypass_events")
     schedule = relationship("Schedule", back_populates="bypass_events")
 
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "schedule_id": self.schedule_id,
+            "used_at": self.used_at.isoformat(),
+            "session_date": self.session_date.isoformat(),
+        }
+
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Penalty Ledger (Stakes Mode deductions)

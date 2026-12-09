@@ -136,3 +136,33 @@ def bypass_used():
     db.session.add(event)
     db.session.commit()
     return jsonify({"message": "bypass recorded", "session_date": today.isoformat()}), 201
+
+
+@tracking_bp.get("/checkins")
+@jwt_required()
+def list_checkins():
+    """Return recent check-in records for the authenticated user."""
+    user_id = int(get_jwt_identity())
+    records = (
+        CheckIn.query
+        .filter_by(user_id=user_id)
+        .order_by(CheckIn.checked_in_at.desc())
+        .limit(50)
+        .all()
+    )
+    return jsonify([r.to_dict() for r in records]), 200
+
+
+@tracking_bp.get("/bypasses")
+@jwt_required()
+def list_bypasses():
+    """Return recent emergency bypass events for the authenticated user."""
+    user_id = int(get_jwt_identity())
+    events = (
+        BypassEvent.query
+        .filter_by(user_id=user_id)
+        .order_by(BypassEvent.used_at.desc())
+        .limit(50)
+        .all()
+    )
+    return jsonify([e.to_dict() for e in events]), 200

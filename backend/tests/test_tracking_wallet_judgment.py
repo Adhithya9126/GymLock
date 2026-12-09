@@ -82,6 +82,14 @@ class TrackingWalletJudgmentTestCase(unittest.TestCase):
         )
         self.assertEqual(bypass.status_code, 201)
 
+        checkins_resp = self.client.get("/api/checkins", headers=self.headers)
+        self.assertEqual(checkins_resp.status_code, 200)
+        self.assertEqual(len(checkins_resp.get_json()), 1)
+
+        bypasses_resp = self.client.get("/api/bypasses", headers=self.headers)
+        self.assertEqual(bypasses_resp.status_code, 200)
+        self.assertEqual(len(bypasses_resp.get_json()), 1)
+
     def test_wallet_topup_and_replay_protection(self):
         order_id = "order_test_123"
         payment_id = "pay_test_456"
@@ -176,6 +184,10 @@ class TrackingWalletJudgmentTestCase(unittest.TestCase):
         self.assertEqual(len(ledgers), 1)
         self.assertEqual(ledgers[0].reason, "missed")
         self.assertEqual(ledgers[0].platform_cut + ledgers[0].charity_cut, ledgers[0].amount_deducted)
+
+        penalties_resp = self.client.get("/api/wallet/penalties", headers=self.headers)
+        self.assertEqual(penalties_resp.status_code, 200)
+        self.assertEqual(len(penalties_resp.get_json()["penalties"]), 1)
 
     def test_judgment_mock_gps_overrides_valid_checkin(self):
         tz = zoneinfo.ZoneInfo("Asia/Kolkata")

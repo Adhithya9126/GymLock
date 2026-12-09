@@ -59,10 +59,19 @@ interface GymLockApiService {
     @POST("bypass_used")
     suspend fun bypassUsed(@Body request: BypassRequest): Response<MessageResponse>
 
+    @GET("checkins")
+    suspend fun getCheckins(): Response<List<CheckInResponse>>
+
+    @GET("bypasses")
+    suspend fun getBypasses(): Response<List<BypassEventDto>>
+
     // ── Wallet ────────────────────────────────────────────────────────────────
 
     @GET("wallet/balance")
     suspend fun getWalletBalance(): Response<WalletBalanceResponse>
+
+    @GET("wallet/penalties")
+    suspend fun getPenalties(): Response<PenaltiesResponse>
 
     @POST("wallet/create_order")
     suspend fun createOrder(@Body request: CreateOrderRequest): Response<CreateOrderResponse>

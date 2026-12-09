@@ -184,6 +184,35 @@
                 android:textColor="@color/white"
                 android:textColorHint="@color/gray_light" />
 
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="ACTIVE WORKOUT DAYS"
+                android:textColor="@color/gray_light"
+                android:textSize="11sp" />
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <CheckBox android:id="@+id/cbDayMon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checked="true" android:text="M" android:textColor="@color/white" />
+                    <CheckBox android:id="@+id/cbDayTue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checked="true" android:text="T" android:textColor="@color/white" />
+                    <CheckBox android:id="@+id/cbDayWed" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checked="true" android:text="W" android:textColor="@color/white" />
+                    <CheckBox android:id="@+id/cbDayThu" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checked="true" android:text="T" android:textColor="@color/white" />
+                    <CheckBox android:id="@+id/cbDayFri" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checked="true" android:text="F" android:textColor="@color/white" />
+                    <CheckBox android:id="@+id/cbDaySat" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checked="true" android:text="S" android:textColor="@color/white" />
+                    <CheckBox android:id="@+id/cbDaySun" android:layout_width="wrap_content" android:layout_height="wrap_content" android:checked="false" android:text="S" android:textColor="@color/white" />
+                </LinearLayout>
+            </HorizontalScrollView>
+
             <EditText
                 android:id="@+id/etLockdownTime"
                 android:layout_width="match_parent"

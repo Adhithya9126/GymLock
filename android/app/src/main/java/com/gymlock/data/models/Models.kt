@@ -83,6 +83,25 @@ data class CheckInResponse(
 
 data class BypassRequest(@SerializedName("schedule_id") val scheduleId: Int)
 
+data class BypassEventDto(
+    val id: Int,
+    @SerializedName("schedule_id") val scheduleId: Int,
+    @SerializedName("used_at") val usedAt: String,
+    @SerializedName("session_date") val sessionDate: String,
+)
+
+data class PenaltyDto(
+    val id: Int,
+    @SerializedName("session_date") val sessionDate: String,
+    @SerializedName("amount_deducted") val amountDeducted: Double,
+    @SerializedName("platform_cut") val platformCut: Double,
+    @SerializedName("charity_cut") val charityCut: Double,
+    val reason: String,
+    @SerializedName("created_at") val createdAt: String,
+)
+
+data class PenaltiesResponse(val penalties: List<PenaltyDto>)
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Wallet
 // ─────────────────────────────────────────────────────────────────────────────

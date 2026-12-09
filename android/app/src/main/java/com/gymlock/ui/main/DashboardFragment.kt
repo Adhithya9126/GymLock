@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -14,6 +15,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.switchmaterial.SwitchMaterial
+import com.google.firebase.FirebaseApp
+import com.google.firebase.messaging.FirebaseMessaging
 import com.gymlock.R
 import com.gymlock.data.api.RetrofitClient
 import com.gymlock.data.api.TOKEN_KEY
@@ -52,6 +55,7 @@ class DashboardFragment : Fragment() {
     private lateinit var btnStartLockdown: Button
     private lateinit var btnStopLockdown: Button
     private lateinit var btnLogout: Button
+    private lateinit var dayCheckboxes: List<CheckBox>
 
     private var currentSchedule: ScheduleDto? = null
 
@@ -83,6 +87,15 @@ class DashboardFragment : Fragment() {
         btnStartLockdown = view.findViewById(R.id.btnStartLockdown)
         btnStopLockdown = view.findViewById(R.id.btnStopLockdown)
         btnLogout = view.findViewById(R.id.btnLogout)
+        dayCheckboxes = listOf(
+            view.findViewById(R.id.cbDayMon),
+            view.findViewById(R.id.cbDayTue),
+            view.findViewById(R.id.cbDayWed),
+            view.findViewById(R.id.cbDayThu),
+            view.findViewById(R.id.cbDayFri),
+            view.findViewById(R.id.cbDaySat),
+            view.findViewById(R.id.cbDaySun),
+        )
 
         btnLogin.setOnClickListener { performAuth(isRegister = false) }
         btnRegister.setOnClickListener { performAuth(isRegister = true) }
@@ -159,6 +172,9 @@ class DashboardFragment : Fragment() {
                         etLockdownTime.setText(schedule.lockdownTime)
                         etDeadlineTime.setText(schedule.deadlineTime)
                         etPenaltyAmount.setText(schedule.penaltyAmount.toString())
+                        dayCheckboxes.forEachIndexed { idx, cb ->
+                            cb.isChecked = idx in schedule.activeDays
+                        }
 
                         val blResp = api.getBlacklist(schedule.id)
                         if (blResp.isSuccessful) {
@@ -168,10 +184,26 @@ class DashboardFragment : Fragment() {
                     }
                     updateSelectedGymLabel()
                 }
+                syncFcmTokenIfConfigured()
             } catch (e: Exception) {
                 toast("Backend unreachable: ${e.message}")
             }
         }
+    }
+
+    private fun syncFcmTokenIfConfigured() {
+        val ctx = context ?: return
+        try {
+            if (FirebaseApp.getApps(ctx).isEmpty()) return
+            FirebaseMessaging.getInstance().token.addOnSuccessListener { token ->
+                if (token.isNullOrBlank()) return@addOnSuccessListener
+                lifecycleScope.launch {
+                    try {
+                        RetrofitClient.create(ctx).updateFcmToken(mapOf("fcm_token" to token))
+                    } catch (_: Exception) { }
+                }
+            }
+        } catch (_: Exception) { }
     }
 
     private fun performAuth(isRegister: Boolean) {
@@ -235,11 +267,19 @@ class DashboardFragment : Fragment() {
         val penalty = etPenaltyAmount.text.toString().trim().toDoubleOrNull() ?: 0.0
         val gymName = etGymName.text.toString().trim().ifBlank { "My Gym" }
 
+        val activeDays = dayCheckboxes.mapIndexedNotNull { idx, cb ->
+            if (cb.isChecked) idx else null
+        }
+        if (activeDays.isEmpty()) {
+            toast("Select at least one workout day")
+            return
+        }
+
         val req = CreateScheduleRequest(
             gymName = gymName,
             gymLat = lat,
             gymLng = lng,
-            activeDays = listOf(0, 1, 2, 3, 4, 5, 6),
+            activeDays = activeDays,
             lockdownTime = lockdown,
             deadlineTime = deadline,
             penaltyAmount = penalty,

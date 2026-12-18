@@ -102,6 +102,17 @@ data class PenaltyDto(
 
 data class PenaltiesResponse(val penalties: List<PenaltyDto>)
 
+data class StatsResponse(
+    val streak: Int,
+    val tier: String,
+    @SerializedName("wallet_balance") val walletBalance: Double,
+    @SerializedName("active_schedules") val activeSchedules: Int,
+    @SerializedName("valid_checkins") val validCheckins: Int,
+    @SerializedName("mock_attempts") val mockAttempts: Int,
+    @SerializedName("total_bypasses") val totalBypasses: Int,
+    @SerializedName("total_penalties_inr") val totalPenaltiesInr: Double,
+)
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Wallet
 // ─────────────────────────────────────────────────────────────────────────────

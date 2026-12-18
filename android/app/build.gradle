@@ -18,6 +18,7 @@ if (localPropsFile.exists()) {
 
 def mapsApiKey = project.findProperty("MAPS_API_KEY") ?: localProps.getProperty("MAPS_API_KEY", "")
 def apiBaseUrl = project.findProperty("API_BASE_URL") ?: localProps.getProperty("API_BASE_URL", "http://10.0.2.2:5000/api/")
+def razorpayKeyId = project.findProperty("RAZORPAY_KEY_ID") ?: localProps.getProperty("RAZORPAY_KEY_ID", "")
 
 android {
     namespace 'com.gymlock'
@@ -31,6 +32,7 @@ android {
         versionName "1.0.0"
 
         buildConfigField "String", "API_BASE_URL", "\"${apiBaseUrl}\""
+        buildConfigField "String", "RAZORPAY_KEY_ID", "\"${razorpayKeyId}\""
 
         // Inject Google Maps API key from Gradle/local.properties
         manifestPlaceholders = [

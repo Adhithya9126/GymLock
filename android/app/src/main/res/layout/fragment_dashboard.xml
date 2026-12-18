@@ -150,6 +150,24 @@
                 </LinearLayout>
             </LinearLayout>
 
+            <TextView
+                android:id="@+id/tvStatsSummary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Check-ins: 0 · Bypasses: 0 · Penalties: ₹0.00"
+                android:textColor="@color/gray_light"
+                android:textSize="12sp" />
+
+            <Button
+                android:id="@+id/btnAddFunds"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:backgroundTint="@color/wallet_blue"
+                android:text="@string/add_funds"
+                android:textColor="@color/white" />
+
             <com.google.android.material.switchmaterial.SwitchMaterial
                 android:id="@+id/switchStakesMode"
                 android:layout_width="match_parent"

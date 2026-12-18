@@ -65,6 +65,9 @@ interface GymLockApiService {
     @GET("bypasses")
     suspend fun getBypasses(): Response<List<BypassEventDto>>
 
+    @GET("stats")
+    suspend fun getStats(): Response<StatsResponse>
+
     // ── Wallet ────────────────────────────────────────────────────────────────
 
     @GET("wallet/balance")

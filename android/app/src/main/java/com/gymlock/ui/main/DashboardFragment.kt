@@ -2,6 +2,7 @@ package com.gymlock.ui.main
 
 import android.content.Intent
 import android.os.Bundle
+import android.text.InputType
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -11,23 +12,28 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.datastore.preferences.core.edit
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.switchmaterial.SwitchMaterial
 import com.google.firebase.FirebaseApp
 import com.google.firebase.messaging.FirebaseMessaging
+import com.gymlock.BuildConfig
 import com.gymlock.R
 import com.gymlock.data.api.RetrofitClient
 import com.gymlock.data.api.TOKEN_KEY
 import com.gymlock.data.api.dataStore
+import com.gymlock.data.models.CreateOrderRequest
 import com.gymlock.data.models.CreateScheduleRequest
 import com.gymlock.data.models.LoginRequest
 import com.gymlock.data.models.RegisterRequest
 import com.gymlock.data.models.ScheduleDto
 import com.gymlock.service.LockdownService
+import com.razorpay.Checkout
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import org.json.JSONObject
 
 /**
  * DashboardFragment — Auth, streak/wallet summary, schedule editor, and lockdown toggle.
@@ -44,6 +50,8 @@ class DashboardFragment : Fragment() {
     private lateinit var tvUserEmail: TextView
     private lateinit var tvStreak: TextView
     private lateinit var tvWalletBalance: TextView
+    private lateinit var tvStatsSummary: TextView
+    private lateinit var btnAddFunds: Button
     private lateinit var switchStakesMode: SwitchMaterial
     private lateinit var tvGymCoords: TextView
     private lateinit var btnPickGym: Button
@@ -58,6 +66,12 @@ class DashboardFragment : Fragment() {
     private lateinit var dayCheckboxes: List<CheckBox>
 
     private var currentSchedule: ScheduleDto? = null
+
+    companion object {
+        private val TIME_REGEX = Regex("^([01]\\d|2[0-3]):[0-5]\\d$")
+
+        fun isValidTimeHHMM(value: String): Boolean = TIME_REGEX.matches(value.trim())
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -76,6 +90,8 @@ class DashboardFragment : Fragment() {
         tvUserEmail = view.findViewById(R.id.tvUserEmail)
         tvStreak = view.findViewById(R.id.tvStreak)
         tvWalletBalance = view.findViewById(R.id.tvWalletBalance)
+        tvStatsSummary = view.findViewById(R.id.tvStatsSummary)
+        btnAddFunds = view.findViewById(R.id.btnAddFunds)
         switchStakesMode = view.findViewById(R.id.switchStakesMode)
         tvGymCoords = view.findViewById(R.id.tvGymCoords)
         btnPickGym = view.findViewById(R.id.btnPickGym)
@@ -99,6 +115,7 @@ class DashboardFragment : Fragment() {
 
         btnLogin.setOnClickListener { performAuth(isRegister = false) }
         btnRegister.setOnClickListener { performAuth(isRegister = true) }
+        btnAddFunds.setOnClickListener { promptTopUpAmount() }
         btnPickGym.setOnClickListener { (activity as? MainActivity)?.navigateToMap() }
         btnSaveSchedule.setOnClickListener { saveSchedule() }
         btnStartLockdown.setOnClickListener { startLockdown() }
@@ -127,6 +144,10 @@ class DashboardFragment : Fragment() {
         } else {
             "Gym location not set"
         }
+    }
+
+    fun reloadDashboard() {
+        refreshState()
     }
 
     private fun refreshState() {
@@ -183,6 +204,18 @@ class DashboardFragment : Fragment() {
                         }
                     }
                     updateSelectedGymLabel()
+                }
+                val statsResp = api.getStats()
+                if (statsResp.isSuccessful) {
+                    val stats = statsResp.body()
+                    if (stats != null) {
+                        tvStatsSummary.text =
+                            "Check-ins: %d · Bypasses: %d · Penalties: ₹%.2f".format(
+                                stats.validCheckins,
+                                stats.totalBypasses,
+                                stats.totalPenaltiesInr,
+                            )
+                    }
                 }
                 syncFcmTokenIfConfigured()
             } catch (e: Exception) {
@@ -264,6 +297,10 @@ class DashboardFragment : Fragment() {
 
         val lockdown = etLockdownTime.text.toString().trim().ifBlank { "05:45" }
         val deadline = etDeadlineTime.text.toString().trim().ifBlank { "06:00" }
+        if (!isValidTimeHHMM(lockdown) || !isValidTimeHHMM(deadline) || lockdown >= deadline) {
+            toast("Enter valid HH:MM times with lockdown earlier than deadline")
+            return
+        }
         val penalty = etPenaltyAmount.text.toString().trim().toDoubleOrNull() ?: 0.0
         val gymName = etGymName.text.toString().trim().ifBlank { "My Gym" }
 
@@ -347,6 +384,61 @@ class DashboardFragment : Fragment() {
             currentSchedule = null
             (activity as? MainActivity)?.activeScheduleId = -1
             refreshState()
+        }
+    }
+
+    private fun promptTopUpAmount() {
+        val ctx = context ?: return
+        val input = EditText(ctx).apply {
+            hint = "Amount in INR (e.g. 500)"
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+        }
+        AlertDialog.Builder(ctx)
+            .setTitle("Add Funds to Wallet")
+            .setView(input)
+            .setPositiveButton("Continue") { _, _ ->
+                val amount = input.text.toString().trim().toDoubleOrNull()
+                if (amount == null || amount < 1.0) {
+                    toast("Enter an amount of at least ₹1")
+                } else {
+                    startRazorpayTopUp(amount)
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun startRazorpayTopUp(amountInr: Double) {
+        val ctx = context ?: return
+        val act = activity as? MainActivity ?: return
+        if (BuildConfig.RAZORPAY_KEY_ID.isBlank()) {
+            toast("Set RAZORPAY_KEY_ID in local.properties to enable checkout")
+            return
+        }
+
+        lifecycleScope.launch {
+            try {
+                val orderResp = RetrofitClient.create(ctx).createOrder(CreateOrderRequest(amountInr))
+                if (!orderResp.isSuccessful) {
+                    toast("Order creation failed (${orderResp.code()})")
+                    return@launch
+                }
+                val order = orderResp.body() ?: return@launch
+                act.pendingTopUpAmountInr = amountInr
+
+                val checkout = Checkout()
+                checkout.setKeyID(BuildConfig.RAZORPAY_KEY_ID)
+                val options = JSONObject().apply {
+                    put("name", "GymLock")
+                    put("description", "Stakes Mode Wallet Top-Up")
+                    put("order_id", order.orderId)
+                    put("currency", order.currency)
+                    put("amount", order.amount)
+                }
+                checkout.open(act, options)
+            } catch (e: Exception) {
+                toast("Checkout error: ${e.message}")
+            }
         }
     }
 

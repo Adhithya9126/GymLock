@@ -5,10 +5,11 @@ from datetime import datetime, date
 from math import radians, sin, cos, sqrt, atan2
 import zoneinfo
 
+from sqlalchemy import func
 from flask import Blueprint, request, jsonify, current_app
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
-from models import db, CheckIn, BypassEvent, Schedule, User
+from models import db, CheckIn, BypassEvent, Schedule, User, PenaltyLedger
 from services.fcm import send_notification
 
 tracking_bp = Blueprint("tracking", __name__)
@@ -166,3 +167,34 @@ def list_bypasses():
         .all()
     )
     return jsonify([e.to_dict() for e in events]), 200
+
+
+@tracking_bp.get("/stats")
+@jwt_required()
+def get_stats():
+    """Return aggregated workout accountability stats for the authenticated user."""
+    user_id = int(get_jwt_identity())
+    user = db.session.get(User, user_id)
+    if not user:
+        return jsonify({"error": "user not found"}), 404
+
+    active_schedules = Schedule.query.filter_by(user_id=user_id, is_active=True).count()
+    valid_checkins = CheckIn.query.filter_by(user_id=user_id, is_mock=False).count()
+    mock_attempts = CheckIn.query.filter_by(user_id=user_id, is_mock=True).count()
+    total_bypasses = BypassEvent.query.filter_by(user_id=user_id).count()
+    total_penalties = (
+        db.session.query(func.coalesce(func.sum(PenaltyLedger.amount_deducted), 0))
+        .filter_by(user_id=user_id)
+        .scalar()
+    )
+
+    return jsonify({
+        "streak": user.streak,
+        "tier": user.tier,
+        "wallet_balance": float(user.wallet_balance),
+        "active_schedules": active_schedules,
+        "valid_checkins": valid_checkins,
+        "mock_attempts": mock_attempts,
+        "total_bypasses": total_bypasses,
+        "total_penalties_inr": float(total_penalties),
+    }), 200

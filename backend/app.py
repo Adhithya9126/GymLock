@@ -4,14 +4,24 @@ Flask application factory.
 from flask import Flask, jsonify
 from flask_jwt_extended import JWTManager
 from flask_migrate import Migrate
+from sqlalchemy import text
 
 from config import active_config
 from models import db
+
+_INSECURE_JWT_SECRET = "dev-secret-change-in-prod"
 
 
 def create_app(config=None):
     app = Flask(__name__)
     app.config.from_object(config or active_config)
+
+    if not app.debug and not app.testing:
+        jwt_secret = app.config.get("JWT_SECRET_KEY") or ""
+        if jwt_secret == _INSECURE_JWT_SECRET or len(jwt_secret) < 32:
+            raise RuntimeError(
+                "JWT_SECRET_KEY must be set to a strong (>=32 char) secret in production."
+            )
 
     # ── Extensions ───────────────────────────────────────────────────────────
     db.init_app(app)
@@ -63,7 +73,11 @@ def create_app(config=None):
 
     @app.get("/health")
     def health():
-        return {"status": "ok"}, 200
+        try:
+            db.session.execute(text("SELECT 1"))
+            return {"status": "ok", "database": "up"}, 200
+        except Exception:
+            return {"status": "degraded", "database": "down"}, 503
 
     return app
 

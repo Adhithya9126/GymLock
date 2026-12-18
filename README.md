@@ -170,6 +170,7 @@ pytest backend/tests -v
 | `POST` | `/api/bypass_used` | JWT | Log completion of 60-second hold unlock |
 | `GET` | `/api/checkins` | JWT | List recent check-ins for the user |
 | `GET` | `/api/bypasses` | JWT | List recent emergency bypass events |
+| `GET` | `/api/stats` | JWT | Get aggregated streak, check-in, bypass, and penalty stats |
 | `GET` | `/api/wallet/balance` | JWT | Get wallet balance and recent transactions |
 | `GET` | `/api/wallet/penalties` | JWT | Get recent penalty ledger deductions |
 | `POST` | `/api/wallet/create_order` | JWT | Create Razorpay top-up order |
